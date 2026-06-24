@@ -8,6 +8,7 @@
 
   home.packages = with pkgs; [
     # Mac-specific packages
+    ffmpeg
   ];
 
   # macOS-specific fish configuration
