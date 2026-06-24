@@ -18,6 +18,9 @@
     bun
     ni
     aria2
+    fd
+    tree
+    wget
     nil
     nixd
     nixfmt
