@@ -10,16 +10,27 @@
     };
   };
 
-  outputs = { self, nixpkgs, flake-utils, rust-overlay }:
-    flake-utils.lib.eachDefaultSystem (system:
+  outputs =
+    {
+      nixpkgs,
+      flake-utils,
+      rust-overlay,
+      ...
+    }:
+    flake-utils.lib.eachDefaultSystem (
+      system:
       let
-        pkgs = import nixpkgs { inherit system; };
-        rustPkgs = import nixpkgs {
+        pkgs = import nixpkgs {
           inherit system;
           overlays = [ (import rust-overlay) ];
         };
-        rustToolchain = rustPkgs.rust-bin.stable."1.95.0".default.override {
-          extensions = [ "rust-src" "rust-analyzer" "rustfmt" "clippy" ];
+        rustToolchain = pkgs.rust-bin.stable."1.95.0".default.override {
+          extensions = [
+            "rust-src"
+            "rust-analyzer"
+            "rustfmt"
+            "clippy"
+          ];
         };
       in
       {
@@ -33,7 +44,7 @@
             pkg-config
             nodejs_22
             bun
-	    sccache
+            sccache
             # cargo-machete, taplo, ast-grep は cargo make が binstall で管理
           ];
 
@@ -48,5 +59,6 @@
             echo "🥟 Bun: $(bun --version)"
           '';
         };
-      });
+      }
+    );
 }
