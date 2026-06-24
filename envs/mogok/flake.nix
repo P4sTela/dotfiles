@@ -2,7 +2,7 @@
   description = "Mogok dev environment";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     flake-utils.url = "github:numtide/flake-utils";
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
@@ -18,7 +18,7 @@
           inherit system;
           overlays = [ (import rust-overlay) ];
         };
-        rustToolchain = rustPkgs.rust-bin.stable."1.90.0".default.override {
+        rustToolchain = rustPkgs.rust-bin.stable."1.95.0".default.override {
           extensions = [ "rust-src" "rust-analyzer" "rustfmt" "clippy" ];
         };
       in
