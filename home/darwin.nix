@@ -27,6 +27,11 @@
     set -gx PATH $PATH /Users/p4stela/.lmstudio/bin
   '';
 
+  # pueue: CLI プロセススケジューラ/マネージャ。
+  # home-manager の services.pueue は macOS では launchd.agents.pueued を生成し、
+  # pueue パッケージのインストールと pueued デーモンの自動起動を行う。
+  services.pueue.enable = true;
+
   # ログイン時に launchctl ドメインの PATH に Nix の bin を設定するエージェント。
   # 注: Spotlight/Dock 経由で起動する GUI アプリはこれを継承しない。
   # GUI アプリに PATH を通すには `sudo launchctl config user path ...` が必要 (README 参照)。
@@ -45,7 +50,8 @@
   };
 
   # 1Password SSH signing (macOS)
-  programs.git.settings."gpg \"ssh\"".program = "/Applications/1Password.app/Contents/MacOS/op-ssh-sign";
+  programs.git.settings."gpg \"ssh\"".program =
+    "/Applications/1Password.app/Contents/MacOS/op-ssh-sign";
 
   # macOS-specific SSH configuration
   programs.ssh = {
