@@ -29,6 +29,23 @@ cd ~/ghq/github.com/P4sTela/dotfiles
 nix run home-manager -- switch --flake .#p4stela@mac
 ```
 
+#### GUI アプリから Nix の bin を使えるようにする (任意)
+
+Spotlight/Dock から起動した GUI アプリ (例: supacode) は `launchctl setenv`
+(home-manager の launchd エージェント) では PATH を継承しないため、ユーザー
+ドメイン全体の PATH を設定する。**root 権限が必要で、適用後に再起動が必要。**
+
+```bash
+sudo launchctl config user path "$HOME/.nix-profile/bin:/nix/var/nix/profiles/default/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+# 設定後に macOS を再起動する
+```
+
+設定後の確認 (GUI アプリの子プロセスの PATH):
+
+```bash
+/bin/ps -wwwEp $(pgrep -x supacode | head -1) | tr ' ' '\n' | grep '^PATH='
+```
+
 ## コマンド
 
 ### NixOS (WSL)

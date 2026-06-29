@@ -45,7 +45,8 @@
             nodejs_22
             bun
             sccache
-            # cargo-machete, taplo, ast-grep は cargo make が binstall で管理
+            taplo
+            # cargo-machete, ast-grep は cargo make が binstall で管理
           ];
 
           buildInputs = with pkgs; [
@@ -53,10 +54,24 @@
             postgresql.lib
           ];
 
+          # 物理メモリ 32GiB に対し、cargo 既定の jobs=論理CPU数(10) では
+          # diesel/async-graphql の重いクレート型チェックが並列でメモリを食い尽くす。
+          # 並列 rustc 数を 4 に制限してメモリ枯渇（スワップ→フリーズ）を防ぐ。
+          CARGO_BUILD_JOBS = "4";
+
+          # sccache でコンパイルキャッシュを worktree 間で共有する。
+          # 各 worktree は独立した target/ を持つため、これが無いと同じ master を
+          # worktree ごとに再コンパイルしてしまう。sccache はキャッシュが効かない
+          # incremental ビルドを前提にするため CARGO_INCREMENTAL=0 を併設する。
+          RUSTC_WRAPPER = "sccache";
+          CARGO_INCREMENTAL = "0";
+          SCCACHE_CACHE_SIZE = "40G";
+
           shellHook = ''
             echo "🦀 Rust: $(rustc --version)"
             echo "📦 Node: $(node --version)"
             echo "🥟 Bun: $(bun --version)"
+            echo "⚙️  CARGO_BUILD_JOBS=$CARGO_BUILD_JOBS  RUSTC_WRAPPER=$RUSTC_WRAPPER"
           '';
         };
       }

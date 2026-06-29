@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, config, ... }:
 
 {
   imports = [ ./common.nix ];
@@ -26,6 +26,23 @@
     # LM Studio CLI
     set -gx PATH $PATH /Users/p4stela/.lmstudio/bin
   '';
+
+  # ログイン時に launchctl ドメインの PATH に Nix の bin を設定するエージェント。
+  # 注: Spotlight/Dock 経由で起動する GUI アプリはこれを継承しない。
+  # GUI アプリに PATH を通すには `sudo launchctl config user path ...` が必要 (README 参照)。
+  launchd.agents.setNixPath = {
+    enable = true;
+    config = {
+      ProgramArguments = [
+        "/bin/sh"
+        "-c"
+        ''
+          /bin/launchctl setenv PATH "${config.home.homeDirectory}/.nix-profile/bin:/nix/var/nix/profiles/default/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+        ''
+      ];
+      RunAtLoad = true;
+    };
+  };
 
   # 1Password SSH signing (macOS)
   programs.git.settings."gpg \"ssh\"".program = "/Applications/1Password.app/Contents/MacOS/op-ssh-sign";
