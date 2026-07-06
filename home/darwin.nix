@@ -69,6 +69,14 @@
         HostName = "sato-containerlab";
         User = "root";
       };
+      "sato-dev" = {
+        HostName = "sato-dev.tailac4d0.ts.net";
+        User = "root";
+        PreferredAuthentications = "password";
+        ControlMaster = "auto";
+        ControlPath = "/tmp/ssh-cm-%r@%h-%p";
+        ControlPersist = "4h";
+      };
     };
   };
 }
