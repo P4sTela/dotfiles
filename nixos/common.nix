@@ -34,6 +34,16 @@
     htop
   ];
 
+  # システム全体の git identity (home-manager 未統合ホスト向け。
+  # root を含む全ユーザーに適用され、各ユーザーの ~/.gitconfig で上書き可能)
+  environment.etc."gitconfig".text = ''
+    [user]
+      name = P4sTela
+      email = hello@p4stela.net
+    [init]
+      defaultBranch = main
+  '';
+
   # SSHサーバーの有効化
   services.openssh = {
     enable = true;
@@ -64,6 +74,12 @@
 
   # Fish を有効化
   programs.fish.enable = true;
+
+  # direnv (home-manager 未統合ホスト向け。nix-direnv でキャッシュ有効化)
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+  };
 
   programs.nix-ld.enable = true;
 

@@ -4,16 +4,23 @@ Nix Flakes + Home Manager + NixOS による宣言的な環境構築
 
 ## セットアップ
 
-### NixOS on WSL
+### NixOS on Proxmox (初回デプロイ)
+
+Proxmox VM は home-manager を統合しておらず、リモートの VM に対して
+`nixos-anywhere` で直接インストールする運用。作業機 (Mac など) 側でクローンし、
+NixOS installer で起動した VM の IP に向けて実行する。
 
 ```bash
-# dotfiles をクローン
+# dotfiles をクローン (作業機側)
 ghq get github.com/P4sTela/dotfiles
 cd ~/ghq/github.com/P4sTela/dotfiles
 
-# NixOS 設定を適用
-sudo nixos-rebuild switch --flake .#wsl
+# disko によるパーティショニング + NixOS インストールをリモートに実行
+nix run github:nix-community/nixos-anywhere -- --flake .#proxmox root@<installer起動時のIP>
 ```
+
+デプロイ完了後、VM 上 (または SSH 越し) で一度だけ `sudo tailscale up` を実行し、
+ブラウザ認証で tailnet に参加させる。以降は tailnet 経由で直接 SSH できる。
 
 ### macOS
 
@@ -26,7 +33,7 @@ ghq get github.com/P4sTela/dotfiles
 cd ~/ghq/github.com/P4sTela/dotfiles
 
 # Home Manager 設定を適用
-nix run home-manager -- switch --flake .#p4stela@mac
+nix run home-manager -- switch --flake .#mac
 ```
 
 #### GUI アプリから Nix の bin を使えるようにする (任意)
@@ -48,21 +55,24 @@ sudo launchctl config user path "$HOME/.nix-profile/bin:/nix/var/nix/profiles/de
 
 ## コマンド
 
-### NixOS (WSL)
+### NixOS (Proxmox, 2 回目以降の更新)
+
+作業機 (Mac, aarch64-darwin) では x86_64-linux をクロスビルドできないため、
+`--build-host` で対象 VM 自身にビルドさせる (`--target-host` と同じホスト)。
 
 ```bash
 # 設定を適用
-sudo nixos-rebuild switch --flake .#wsl
+nixos-rebuild switch --flake .#proxmox --target-host root@<tailscale上のホスト名> --build-host root@<tailscale上のホスト名>
 
 # テスト（再起動なし）
-sudo nixos-rebuild test --flake .#wsl
+nixos-rebuild test --flake .#proxmox --target-host root@<tailscale上のホスト名> --build-host root@<tailscale上のホスト名>
 ```
 
 ### macOS
 
 ```bash
 # 設定を適用
-home-manager switch --flake .#p4stela@mac
+home-manager switch --flake .#mac
 ```
 
 ### 共通
@@ -81,13 +91,12 @@ nix flake check
 .
 ├── flake.nix           # ルート flake (NixOS + Home Manager)
 ├── home/
-│   ├── common.nix      # 共通 Home Manager 設定
-│   ├── darwin.nix      # macOS 固有設定
-│   └── nixos.nix       # NixOS 用 Home Manager 設定
+│   └── mac.nix         # macOS 用 Home Manager 設定
 ├── nixos/
 │   ├── common.nix      # 共通 NixOS 設定
-│   └── wsl/
-│       └── configuration.nix  # WSL 固有設定
+│   └── proxmox/
+│       ├── configuration.nix  # Proxmox VM 固有設定
+│       └── disk-config.nix    # disko ディスク構成
 └── envs/
     └── mogok/          # プロジェクト固有の開発環境例
         └── flake.nix
