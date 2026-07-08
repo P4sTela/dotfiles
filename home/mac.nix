@@ -35,45 +35,106 @@
   programs.direnv = {
     enable = true;
     nix-direnv.enable = true;
+    enableZshIntegration = true;
   };
 
   programs.zoxide = {
     enable = true;
-    enableFishIntegration = true;
+    enableZshIntegration = true;
   };
 
-  programs.fish = {
+  programs.starship = {
     enable = true;
-    interactiveShellInit = ''
-      # Nix の環境変数と PATH を設定
-      # fish には zsh/bash の path_helper に相当する仕組みがなく、
-      # Nix インストーラーも /etc/paths.d ではなく zsh/bash 向けにしか
-      # PATH を設定しないため、fish では明示的な source が必要
-      if test -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.fish
-        source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.fish
-      end
+    # pure-preset (`starship preset pure-preset`) をベースに、
+    # directory だけ省略しないようカスタマイズ
+    settings = {
+      format = "$username$hostname$directory$git_branch$git_state$git_status$cmd_duration$line_break$python$character";
 
-      set -g fish_greeting
+      directory = {
+        style = "blue";
+        truncation_length = 0;
+        truncate_to_repo = false;
+      };
 
-      # Load secrets from local file (not tracked in git)
-      if test -f ~/.secrets
-        source ~/.secrets
-      end
+      character = {
+        success_symbol = "[❯](purple)";
+        error_symbol = "[❯](red)";
+        vimcmd_symbol = "[❮](green)";
+      };
 
-      # Homebrew
-      eval (/opt/homebrew/bin/brew shellenv)
-      if test -d /opt/homebrew/share/fish/vendor_completions.d
-        contains /opt/homebrew/share/fish/vendor_completions.d $fish_complete_path
-        or set -p fish_complete_path /opt/homebrew/share/fish/vendor_completions.d
-      end
+      git_branch = {
+        format = "[$branch]($style)";
+        style = "bright-black";
+      };
 
-      # OrbStack
-      source ~/.orbstack/shell/init2.fish 2>/dev/null || :
-    '';
+      git_status = {
+        format = "[[(*$conflicted$untracked$modified$staged$renamed$deleted)](218) ($ahead_behind$stashed)]($style)";
+        style = "cyan";
+        conflicted = "​";
+        untracked = "​";
+        modified = "​";
+        staged = "​";
+        renamed = "​";
+        deleted = "​";
+        stashed = "≡";
+      };
+
+      git_state = {
+        format = ''\([$state( $progress_current/$progress_total)]($style)\) '';
+        style = "bright-black";
+      };
+
+      cmd_duration = {
+        format = "[$duration]($style) ";
+        style = "yellow";
+      };
+
+      python = {
+        format = "[$virtualenv]($style) ";
+        style = "bright-black";
+        detect_extensions = [ ];
+        detect_files = [ ];
+      };
+    };
+  };
+
+  programs.fzf = {
+    enable = true;
+    enableZshIntegration = true;
+  };
+
+  programs.zsh = {
+    enable = true;
+    autosuggestion.enable = true;
+    syntaxHighlighting.enable = true;
+    enableCompletion = true;
+
     shellAliases = {
       ls = "eza";
+      la = "eza -la";
       cat = "bat";
     };
+
+    # cargo/rustup が実際に使われているため、環境変数として引き継ぐ
+    envExtra = ''
+      . "$HOME/.cargo/env"
+    '';
+
+    # home-manager は zsh 有効時に .zprofile も生成するため、
+    # Homebrew インストーラーが入れていた shellenv をここに移植する
+    profileExtra = ''
+      eval "$(/opt/homebrew/bin/brew shellenv)"
+    '';
+
+    initContent = ''
+      # Load secrets from local file (not tracked in git)
+      if [ -f ~/.secrets ]; then
+        source ~/.secrets
+      fi
+
+      # OrbStack
+      source ~/.orbstack/shell/init.zsh 2>/dev/null || :
+    '';
   };
 
   programs.git = {
