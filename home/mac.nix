@@ -45,6 +45,14 @@
   programs.fish = {
     enable = true;
     interactiveShellInit = ''
+      # Nix の環境変数と PATH を設定
+      # fish には zsh/bash の path_helper に相当する仕組みがなく、
+      # Nix インストーラーも /etc/paths.d ではなく zsh/bash 向けにしか
+      # PATH を設定しないため、fish では明示的な source が必要
+      if test -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.fish
+        source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.fish
+      end
+
       set -g fish_greeting
 
       # Load secrets from local file (not tracked in git)
