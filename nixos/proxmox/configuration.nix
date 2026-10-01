@@ -26,9 +26,8 @@
   # Proxmox / QEMU ゲストエージェント
   services.qemuGuest.enable = true;
 
-  # Tailscale (tailnet 経由で直接アクセスするため。subnet router / exit node 化はしない)
-  # authkey は宣言的設定に含めず、デプロイ後に手動で `sudo tailscale up` する運用
-  services.tailscale.enable = true;
+  # NetBird (デスクトップ環境がないため UI なしでインストール)
+  services.netbird.enable = true;
 
   # ブートローダー (UEFI / systemd-boot)
   boot.loader.systemd-boot.enable = true;
@@ -57,6 +56,10 @@
     netperf
     netsniff-ng # trafgen など
     (python3.withPackages (ps: with ps; [ scapy ]))
+
+    # Ghostty の xterm-ghostty terminfo（SSH ガーバル入力対策）
+    # nixpkgs の ghostty パッケージの terminfo 出力を明示的にインストール
+    ghostty.terminfo
   ];
 
   # NixOS の状態バージョン
