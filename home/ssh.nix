@@ -17,7 +17,8 @@
         ForwardAgent = true;
       };
       "sato-dev" = {
-        HostName = "sato-dev.tailac4d0.ts.net";
+        # NetBird の MagicDNS 名（100.0.0.242 に解決される）
+        HostName = "sato-dev.netbird.selfhosted";
         User = "root";
         PreferredAuthentications = "password";
         ControlMaster = "auto";
