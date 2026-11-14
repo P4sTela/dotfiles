@@ -1,4 +1,9 @@
-{ pkgs, config, lib, ... }:
+{
+  pkgs,
+  config,
+  lib,
+  ...
+}:
 
 let
   pueueConfig = (pkgs.formats.yaml { }).generate "pueue.yaml" (
@@ -242,7 +247,8 @@ in
       # ターミナル等のタイトルにパスが含まれる場合を避け、固有タイトルに限定。
       on-window-detected = [
         {
-          "if".window-title-regex-substring = "^(VLive-Player( — .*)?|SPIKE SONG (OUTPUT [0-9]+|SETLIST CONTROL)|S8 OUTPUT( — GStreamer glimagesink| SETUP)|S2 (OUTPUT \\(no decorations, DELL screen\\)|MAIN \\(this is the main window\\))|S3: gstreamer_iced local file)$";
+          "if".window-title-regex-substring =
+            "^(VLive-Player( — .*)?|SPIKE SONG (OUTPUT [0-9]+|SETLIST CONTROL)|S8 OUTPUT( — GStreamer glimagesink| SETUP)|S2 (OUTPUT \\(no decorations, DELL screen\\)|MAIN \\(this is the main window\\))|S3: gstreamer_iced local file)$";
           run = "layout floating";
         }
       ];
@@ -270,7 +276,7 @@ in
         "4" = "main";
         "5" = "main";
         "6" = "main";
-        "7" = "secondary";   # JAPANNEXT MNT（副モニタ）
+        "7" = "secondary"; # JAPANNEXT MNT（副モニタ）
         "8" = "secondary";
         "9" = "secondary";
       };
@@ -330,14 +336,38 @@ in
 
       # サービスモード (alt+shift+; で入る)
       mode.service.binding = {
-        esc = [ "reload-config" "mode main" ];
-        r = [ "flatten-workspace-tree" "mode main" ];
-        f = [ "layout floating tiling" "mode main" ];
-        backspace = [ "close-all-windows-but-current" "mode main" ];
-        "alt-shift-h" = [ "join-with left" "mode main" ];
-        "alt-shift-j" = [ "join-with down" "mode main" ];
-        "alt-shift-k" = [ "join-with up" "mode main" ];
-        "alt-shift-l" = [ "join-with right" "mode main" ];
+        esc = [
+          "reload-config"
+          "mode main"
+        ];
+        r = [
+          "flatten-workspace-tree"
+          "mode main"
+        ];
+        f = [
+          "layout floating tiling"
+          "mode main"
+        ];
+        backspace = [
+          "close-all-windows-but-current"
+          "mode main"
+        ];
+        "alt-shift-h" = [
+          "join-with left"
+          "mode main"
+        ];
+        "alt-shift-j" = [
+          "join-with down"
+          "mode main"
+        ];
+        "alt-shift-k" = [
+          "join-with up"
+          "mode main"
+        ];
+        "alt-shift-l" = [
+          "join-with right"
+          "mode main"
+        ];
       };
     };
   };
