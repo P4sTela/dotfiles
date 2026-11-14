@@ -48,6 +48,8 @@
     taps = [
       "acsandmann/tap"
       "felixkratz/formulae"
+      # mousemory (cask) はこの tap 由来
+      "dpx/dpx"
     ];
 
     # brew に残すのは「GUI/TCC が絡むもの」「brew services で常駐するもの」
