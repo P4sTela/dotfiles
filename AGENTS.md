@@ -73,6 +73,7 @@ direnv allow
 - NixOS システム設定: `nixos/common.nix` または `nixos/proxmox/configuration.nix` に追加
 - プログラム設定: `home/*.nix` のうち該当するモジュールに `programs.<name>` を追加
 - Homebrew パッケージ/cask: `darwin/mac.nix` の `homebrew.brews` / `homebrew.casks` に追加 (brew コマンド直叩きはしない)
+- brew → nix へ移すときは `nix eval --impure --expr 'let p = import <nixpkgs> {}; in p.<name>.meta'` で description/homepage を必ず照合する（nixpkgs の `mole` は SSH トンネルで、brew の `mole` とは別プロジェクト、のように同名別物がある）
 
 ### シークレット
 `~/.secrets` から読み込み (git 管理外)

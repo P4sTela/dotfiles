@@ -55,6 +55,10 @@
     # brew に残すのは「GUI/TCC が絡むもの」「brew services で常駐するもの」
     # 「nixpkgs より brew が適切なもの」だけ。CLI は home/packages.nix 側。
     brews = [
+      # nixpkgs の mole は同名の別プロジェクト（davrodpin/mole = SSH トンネル）。
+      # 使っているのは tw93/mole（Mac の掃除/最適化）なので brew 側に置く。
+      "mole"
+
       # brew services で常駐しているもの
       {
         name = "rift";

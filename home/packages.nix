@@ -28,7 +28,6 @@
     exiftool
     fastfetch
     mkcert
-    mole
     poppler
     restic
     tesseract # 全言語の tessdata 入り（brew 版は eng のみ）
