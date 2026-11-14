@@ -18,14 +18,20 @@ sudo nixos-rebuild switch --flake .#proxmox
 sudo nixos-rebuild test --flake .#proxmox
 ```
 
-### Home Manager (macOS)
+### macOS (nix-darwin)
 
 ```bash
-# 設定を適用
-home-manager switch --flake .#mac
+# 設定を適用 (home-manager も含めて切り替える)
+sudo darwin-rebuild switch --flake .#mac
 
-# 初回適用 (home-manager コマンドがない場合)
-nix run home-manager -- switch --flake .#mac
+# nh 経由
+nh darwin switch -H mac
+
+# 初回適用 (nix-darwin をまだ持っていない場合)
+nix run nix-darwin -- switch --flake .#mac
+
+# ビルドだけ (sudo 不要)
+nix run nix-darwin -- build --flake .#mac
 ```
 
 ### 共通
@@ -51,19 +57,22 @@ direnv allow
 ## Architecture
 
 ### Flake 構成
-- `flake.nix` - ルート flake。NixOS と Home Manager 設定を定義
+- `flake.nix` - ルート flake。NixOS と nix-darwin の設定を定義
   - `nixosConfigurations.proxmox` - NixOS on Proxmox VM 用 (home-manager 未統合)
-  - `homeConfigurations."mac"` - macOS (Apple Silicon) 用
+  - `darwinConfigurations.mac` - macOS (Apple Silicon) 用。nix-homebrew + home-manager を統合
 - `nixos/common.nix` - 共通 NixOS 設定
 - `nixos/proxmox/configuration.nix` - Proxmox VM 固有の NixOS 設定
 - `nixos/proxmox/disk-config.nix` - disko によるディスク構成
-- `home/mac.nix` - macOS 用 Home Manager 設定 (パッケージ、プログラム、シェル設定、Homebrew、1Password SSH、OrbStack)
+- `darwin/mac.nix` - macOS システム設定 (`nix.enable = false`、`system.primaryUser`、homebrew の brews/casks/services)
+- `home/mac.nix` - Home Manager の入口 (imports のみ)
+- `home/{packages,shell,git,ssh,services,window-manager,nix}.nix` - 関心ごとに分割した HM モジュール
 - `envs/<project>/flake.nix` - プロジェクト固有の開発環境 (参考用)
 
 ### 設定の追加方法
-- macOS パッケージ追加: `home/mac.nix` の `home.packages` に追加
+- macOS パッケージ追加: `home/packages.nix` の `home.packages` に追加
 - NixOS システム設定: `nixos/common.nix` または `nixos/proxmox/configuration.nix` に追加
-- プログラム設定: `home/mac.nix` の `programs.<name>` モジュールを使用
+- プログラム設定: `home/*.nix` のうち該当するモジュールに `programs.<name>` を追加
+- Homebrew パッケージ/cask: `darwin/mac.nix` の `homebrew.brews` / `homebrew.casks` に追加 (brew コマンド直叩きはしない)
 
 ### シークレット
 `~/.secrets` から読み込み (git 管理外)

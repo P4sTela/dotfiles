@@ -6,6 +6,7 @@
     ./ssh.nix
     ./services.nix
     ./window-manager.nix
+    ./nix.nix
   ];
 
   home.stateVersion = "25.11";

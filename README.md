@@ -32,9 +32,22 @@ curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix 
 ghq get github.com/P4sTela/dotfiles
 cd ~/ghq/github.com/P4sTela/dotfiles
 
-# Home Manager 設定を適用
-nix run home-manager -- switch --flake .#mac
+# 初回のみ: nix-darwin をまだ持っていないので nix run で入れる
+# (Homebrew は nix-homebrew が /opt/homebrew を引き継いで管理下に置く)
+nix run nix-darwin -- switch --flake .#mac
 ```
+
+Determinate Nix が `/etc/nix/nix.conf` と nix-daemon を持つため、
+`darwin/mac.nix` では `nix.enable = false` にしている。Nix 自体の設定は
+Determinate 側 (または `nix.custom.conf`) で行う。
+
+#### Homebrew
+
+`darwin/mac.nix` の `homebrew.brews` / `homebrew.casks` が唯一の情報源。
+`brew install` を直接叩いても次回の `darwin-rebuild switch` では消えない
+(`onActivation.cleanup = "none"`)。Brewfile 外のものを片付けたくなったら
+`cleanup = "uninstall"` に変える。Homebrew 本体 (git リポジトリ) は
+nix-homebrew が固定リビジョンで供給し、`/opt/homebrew/Cellar` はそのまま残る。
 
 #### GUI アプリから Nix の bin を使えるようにする (任意)
 
@@ -71,9 +84,15 @@ nixos-rebuild test --flake .#proxmox --target-host root@<tailscale上のホス�
 ### macOS
 
 ```bash
-# 設定を適用
-home-manager switch --flake .#mac
+# 設定を適用 (nix-darwin が Home Manager も含めて切り替える)
+sudo darwin-rebuild switch --flake .#mac
+
+# nh 経由 (同じこと。ログが読みやすい)
+nh darwin switch -H mac
 ```
+
+`darwin-rebuild` は Homebrew bundle の適用も含むため、`homebrew.*` を変えた
+ときは必ず `switch` を通す。
 
 ### 共通
 
@@ -89,16 +108,25 @@ nix flake check
 
 ```
 .
-├── flake.nix           # ルート flake (NixOS + Home Manager)
+├── flake.nix            # ルート flake (NixOS + nix-darwin)
+├── darwin/
+│   └── mac.nix          # macOS システム設定 (nix.enable=false, homebrew, users)
 ├── home/
-│   └── mac.nix         # macOS 用 Home Manager 設定
+│   ├── mac.nix          # Home Manager の入口 (imports + 共通設定)
+│   ├── packages.nix     # home.packages
+│   ├── shell.nix        # zsh / starship / direnv / zoxide / fzf
+│   ├── git.nix          # git (1Password 署名)
+│   ├── ssh.nix          # ssh (tailnet / WSL / ネイティブ Windows)
+│   ├── services.nix     # pueue + launchd
+│   ├── window-manager.nix # AeroSpace / Übersicht / setNixPath
+│   └── nix.nix          # nh
 ├── nixos/
-│   ├── common.nix      # 共通 NixOS 設定
+│   ├── common.nix       # 共通 NixOS 設定
 │   └── proxmox/
 │       ├── configuration.nix  # Proxmox VM 固有設定
 │       └── disk-config.nix    # disko ディスク構成
 └── envs/
-    └── mogok/          # プロジェクト固有の開発環境例
+    └── mogok/           # プロジェクト固有の開発環境例
         └── flake.nix
 ```
 
