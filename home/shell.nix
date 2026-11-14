@@ -1,17 +1,21 @@
 {
+  config,
   lib,
   ...
 }:
 
 let
-# PATH の前置き。.zshenv / .zprofile の両方から同じ配列を組み立てる。
-# 順序 = bun → ~/.local/bin → nix profile → nix default profile。
-pathPrefix = lib.concatStringsSep " " [
-  "\"$HOME/.bun/bin\""
-  "\"$HOME/.local/bin\""
-  "\"$HOME/.nix-profile/bin\""
-  "\"/nix/var/nix/profiles/default/bin\""
-];
+  # PATH の前置き。.zshenv / .zprofile の両方から同じ配列を組み立てる。
+  # 順序 = bun → ~/.local/bin → home profile → system profile → nix default。
+  # home.profileDirectory は nix-darwin では /etc/profiles/per-user/<user>、
+  # standalone では ~/.nix-profile になる。
+  pathPrefix = lib.concatStringsSep " " [
+    "\"$HOME/.bun/bin\""
+    "\"$HOME/.local/bin\""
+    "\"${config.home.profileDirectory}/bin\""
+    "\"/run/current-system/sw/bin\""
+    "\"/nix/var/nix/profiles/default/bin\""
+  ];
 in
 
 {

@@ -190,7 +190,7 @@
         "/bin/sh"
         "-c"
         ''
-          /bin/wait4path /nix/store && exec /bin/launchctl setenv PATH "${config.home.homeDirectory}/.nix-profile/bin:/nix/var/nix/profiles/default/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+          /bin/wait4path /nix/store && exec /bin/launchctl setenv PATH "${config.home.profileDirectory}/bin:/run/current-system/sw/bin:${config.home.homeDirectory}/.nix-profile/bin:/nix/var/nix/profiles/default/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
         ''
       ];
       RunAtLoad = true;
