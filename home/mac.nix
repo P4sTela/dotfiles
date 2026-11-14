@@ -9,6 +9,15 @@ let
   pueueConfig = (pkgs.formats.yaml { }).generate "pueue.yaml" (
     { shared = { }; } // config.services.pueue.settings
   );
+
+  # PATH の前置き。.zshenv / .zprofile の両方から同じ配列を組み立てる。
+  # 順序 = bun → ~/.local/bin → nix profile → nix default profile。
+  pathPrefix = lib.concatStringsSep " " [
+    "\"$HOME/.bun/bin\""
+    "\"$HOME/.local/bin\""
+    "\"$HOME/.nix-profile/bin\""
+    "\"/nix/var/nix/profiles/default/bin\""
+  ];
 in
 
 {
@@ -135,13 +144,24 @@ in
     # cargo/rustup が実際に使われているため、環境変数として引き継ぐ
     envExtra = ''
       . "$HOME/.cargo/env"
-      export PATH="$HOME/.bun/bin:$HOME/.local/bin:$PATH"
+
+      # PATH の前置きは login/non-login で同じ順序になるよう .zshenv と
+      # .zprofile の両方で適用する（/etc/zprofile の path_helper が
+      # システムの PATH を組み直すため、片方だけでは順序が変わる）。
+      typeset -U path PATH
+      path=(${pathPrefix} $path)
+      export PATH
     '';
 
     # home-manager は zsh 有効時に .zprofile も生成するため、
-    # Homebrew インストーラーが入れていた shellenv をここに移植する
+    # Homebrew インストーラーが入れていた shellenv をここに移植する。
+    # brew shellenv は PATH を前置きするので、PATH の組み直しはその後で行う。
     profileExtra = ''
       eval "$(/opt/homebrew/bin/brew shellenv)"
+
+      typeset -U path PATH
+      path=(${pathPrefix} $path)
+      export PATH
     '';
 
     initContent = ''
