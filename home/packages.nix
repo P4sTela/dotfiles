@@ -25,12 +25,12 @@
 
     # Mac-specific packages
     ffmpeg
+    python3
 
     # brew から移した CLI（GUI の cask と brew services だけ brew 側に残す）
     cmake
     exiftool
     fastfetch
-    herdr
     mkcert
     mole
     ninja

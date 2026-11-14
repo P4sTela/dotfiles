@@ -45,15 +45,6 @@
     # brew に残すのは「GUI/TCC が絡むもの」「brew services で常駐するもの」
     # 「nixpkgs より brew が適切なもの」だけ。CLI は home/packages.nix 側。
     brews = [
-      # nixpkgs 版が 1.5.5pre のため、安定版の brew を残す
-      "duti"
-      # nixpkgs から削除済み（insecure）
-      "telnet"
-      # imozuru などが /opt/homebrew/bin/python3 を明示して使う
-      "python@3.15"
-      # ~/.gnupg と gpg CLI を使うため（poppler の依存として入っていた）
-      "gnupg"
-
       # brew services で常駐しているもの
       {
         name = "rift";
@@ -77,7 +68,7 @@
       "orbstack"
       "sf-symbols"
       "transmission"
-      "wireshark"
+      # wireshark という別名は同じ cask を指す重複なので wireshark-app に一本化
       "wireshark-app"
     ];
   };
