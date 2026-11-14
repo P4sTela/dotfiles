@@ -135,7 +135,7 @@ in
     # cargo/rustup が実際に使われているため、環境変数として引き継ぐ
     envExtra = ''
       . "$HOME/.cargo/env"
-      export PATH="$HOME/.local/bin:$PATH"
+      export PATH="$HOME/.bun/bin:$HOME/.local/bin:$PATH"
     '';
 
     # home-manager は zsh 有効時に .zprofile も生成するため、
@@ -200,6 +200,21 @@ in
         ControlPath = "/tmp/ssh-cm-%r@%h-%p";
         ControlPersist = "4h";
       };
+      # DESKTOP-FJTPN2S の WSL2 NixOS。ログインシェルが fish なので
+      # `ssh win bash -lc '...'` / `ssh win bash -s < script` で叩くこと。
+      "win" = {
+        HostName = "192.168.1.3";
+        User = "p4stela";
+        ControlMaster = "auto";
+        ControlPath = "/tmp/ssh-cm-%r@%h-%p";
+        ControlPersist = "4h";
+      };
+      # ネイティブ Windows OpenSSH Server（:22 は WSL への portproxy が占有）。
+      "win-native" = {
+        HostName = "192.168.1.3";
+        Port = 2222;
+        User = "p4stela";
+      };
     };
   };
 
@@ -222,8 +237,10 @@ in
   # ステータスバーは simple-bar（Übersicht ウィジェット）を使用。
   # SketchyBar の自作設定・フォント配備は廃止。
 
-  # Übersichtをログイン時に起動（simple-barの実行基盤）
+  # Übersichtをログイン時に起動（simple-barの実行基盤）。
+  # Rift+sketchybar移行に伴い停止（2026-10-10）。widget類は残してある。
   launchd.agents.uebersicht = {
+    enable = false;
     config = {
       ProgramArguments = [
         "/usr/bin/open"
@@ -237,7 +254,7 @@ in
 
   # AeroSpace: i3-like tiling window manager (launchd 管理)
   programs.aerospace = {
-    enable = true;
+    enable = false;
     launchd.enable = true; # ログイン時自動起動 + クラッシュ時再起動
 
     settings = {
@@ -372,7 +389,7 @@ in
     };
   };
 
-  launchd.agents.aerospace = {
+  launchd.agents.aerospace = lib.mkIf config.programs.aerospace.enable {
     waitForNixStore = false;
     config = {
       Program = lib.mkForce "/bin/sh";
@@ -382,6 +399,13 @@ in
       ];
     };
   };
+
+  # Rift: Homebrew 完全管理（brew install acsandmann/tap/rift → brew services start）。
+  # バイナリ・常駐サービス・設定(~/.config/rift/config.toml)のすべてがbrew/素のファイルで、
+  # home-manager は何も管理しない。nix側で launchd agent を作ると TCC が /bin/sh -c
+  # ラッパ経由の実体と許可エントリを突き合わせられず無限に権限を要求した（2026-10-05実測）。
+  # brewは安定パス /opt/homebrew/opt/rift/bin/rift を直接起動するのでこの問題がない。
+  # 設定のバックアップは ~/.config/rift/ 自体と vault の比較ページに依存。
 
   # ログイン時に launchctl ドメインの PATH に Nix の bin を設定するエージェント。
   # 注: Spotlight/Dock 経由で起動する GUI アプリはこれを継承しない。
