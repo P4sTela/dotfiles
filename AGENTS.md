@@ -1,10 +1,10 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to coding agents (Claude Code, Codex, opencode, omp, …) when working with code in this repository.
 
 ## Repository Overview
 
-Nix Flakes + Home Manager + NixOS による宣言的な dotfiles リポジトリ。NixOS on Proxmox VM および macOS (Apple Silicon) 環境向け。
+Nix Flakes + nix-darwin + Home Manager + NixOS による宣言的な dotfiles リポジトリ。NixOS on Proxmox VM および macOS (Apple Silicon) 環境向け。
 
 ## Commands
 
