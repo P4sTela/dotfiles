@@ -25,5 +25,20 @@
 
     # Mac-specific packages
     ffmpeg
+
+    # brew から移した CLI（GUI の cask と brew services だけ brew 側に残す）
+    cmake
+    exiftool
+    fastfetch
+    herdr
+    mkcert
+    mole
+    ninja
+    pkgconf
+    poppler
+    rclone
+    restic
+    tesseract # 全言語の tessdata 入り（brew 版は eng のみ）
+    yt-dlp
   ];
 }
