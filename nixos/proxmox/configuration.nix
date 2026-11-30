@@ -62,6 +62,30 @@
     ghostty.terminfo
   ];
 
+  # ~/.local/bin を PATH に入れる（omp を /root/.local/bin に置いている）
+  environment.localBinInPath = true;
+
+  # Orca の headless サーバー（worker の実行先。ボットは lenovo-nb）
+  # 配布物は GitHub Release の orca-server-linux-x64 を /opt/orca-server/<ver> に置き、
+  # /opt/orca-server/current をリンクで差し替えて更新する（nix 管理外、nix-ld で動く）
+  systemd.services.orca-serve = {
+    description = "Orca runtime server (headless)";
+    after = [ "network-online.target" "netbird.service" ];
+    wants = [ "network-online.target" ];
+    wantedBy = [ "multi-user.target" ];
+    # worker が使う omp・gh・git をここから探す
+    path = [ "/root/.local" "/root/.nix-profile" "/run/current-system/sw" ];
+    environment.HOME = "/root";
+    serviceConfig = {
+      ExecStart = "/opt/orca-server/current/bin/orca-ide serve --bind 100.0.0.75 --pairing-address 100.0.0.75 --port 6768";
+      Restart = "on-failure";
+      RestartSec = 10;
+      # 実験（relay・sim）と CPU を分ける
+      CPUAffinity = "0-3";
+      MemoryMax = "4G";
+    };
+  };
+
   # NixOS の状態バージョン
   system.stateVersion = "25.05";
 }
