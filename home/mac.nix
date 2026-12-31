@@ -2,7 +2,6 @@
   imports = [
     ./packages.nix
     ./shell.nix
-    ./services.nix
     ./window-manager.nix
     ./nix.nix
   ];

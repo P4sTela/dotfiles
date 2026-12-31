@@ -30,6 +30,12 @@ mkcert = "latest"
 "brew:poppler" = "latest"
 "brew:tesseract" = "latest"
 "brew:tesseract-lang" = "latest"
+"brew:pueue" = "latest"
+
+[bootstrap.services.pueued]
+scope = "user"
+command = "/opt/homebrew/bin/pueued -v -c '/Users/p4stela/Library/Application Support/pueue/pueue.yml'"
+requires_tools = true
 
 [dotfiles]
 "~/.config/starship.toml" = { mode = "symlink" }
@@ -38,3 +44,4 @@ mkcert = "latest"
 "~/.zshenv" = { mode = "symlink" }
 "~/.zprofile" = { mode = "symlink" }
 "~/.zshrc" = { mode = "symlink" }
+"~/Library/Application Support/pueue/pueue.yml" = { mode = "copy" }
