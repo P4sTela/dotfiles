@@ -1,16 +1,10 @@
-{
-  imports = [
-    ./packages.nix
-    ./shell.nix
-    ./window-manager.nix
-    ./nix.nix
-  ];
+{ ... }:
 
+{
+  # 最後の darwin-rebuild switch で旧 home-manager の symlink / launchd agent を
+  # 片付けるための最小構成。このコミット後に home/ ごと削除する。
   home.stateVersion = "25.11";
 
   home.username = "p4stela";
   home.homeDirectory = "/Users/p4stela";
-
-  # 再ビルドで UI から消えた世代を戻すときのため CLI を残す
-  programs.home-manager.enable = true;
 }

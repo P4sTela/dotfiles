@@ -20,6 +20,10 @@ fastfetch = "latest"
 yt-dlp = "latest"
 restic = "latest"
 mkcert = "latest"
+direnv = "latest"
+zoxide = "latest"
+starship = "latest"
+git-lfs = "latest"
 
 # registry に無い/条件付きのもの。tesseract は brew 版が eng のみなので全言語を併せて入れる。
 [bootstrap.packages]
@@ -31,6 +35,12 @@ mkcert = "latest"
 "brew:tesseract" = "latest"
 "brew:tesseract-lang" = "latest"
 "brew:pueue" = "latest"
+"brew:mole" = "latest"
+"brew:zsh-autosuggestions" = "latest"
+"brew:zsh-syntax-highlighting" = "latest"
+
+[bootstrap.brew.taps]
+"dpx/dpx" = "https://github.com/dpx/homebrew-dpx.git"
 
 [bootstrap.services.pueued]
 scope = "user"

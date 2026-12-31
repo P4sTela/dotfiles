@@ -49,16 +49,18 @@ Determinate 側 (または `nix.custom.conf`) で行う。
 `cleanup = "uninstall"` に変える。Homebrew 本体 (git リポジトリ) は
 nix-homebrew が固定リビジョンで供給し、`/opt/homebrew/Cellar` はそのまま残る。
 
-#### GUI アプリから Nix の bin を使えるようにする (任意)
+#### GUI アプリの PATH (mise shims + Homebrew)
 
-Spotlight/Dock から起動した GUI アプリ (例: supacode) は `launchctl setenv`
-(home-manager の launchd エージェント) では PATH を継承しないため、ユーザー
-ドメイン全体の PATH を設定する。**root 権限が必要で、適用後に再起動が必要。**
+Spotlight/Dock から起動した GUI アプリはシェルの `mise activate` を継承しないため、
+ユーザードメイン全体の PATH を設定する。**root 権限が必要で、適用後に再起動が必要。**
 
 ```bash
-sudo launchctl config user path "$HOME/.nix-profile/bin:/nix/var/nix/profiles/default/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
-# 設定後に macOS を再起動する
+sudo launchctl config user path "$HOME/.local/share/mise/shims:$HOME/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+# Configuration applied. You must reboot for changes to take effect.
 ```
+
+`Configuration applied. You must reboot for changes to take effect.` と表示されたら
+macOS を再起動する。
 
 設定後の確認 (GUI アプリの子プロセスの PATH):
 
