@@ -2,6 +2,35 @@
 experimental = true
 dotfiles.root = "~/ghq/github.com/P4sTela/dotfiles/dotfiles"
 
+[tools]
+node = "24"
+python = "3.13"
+uv = "latest"
+bun = "latest"
+neovim = "latest"
+fzf = "latest"
+ripgrep = "latest"
+fd = "latest"
+eza = "latest"
+bat = "latest"
+lazygit = "latest"
+ghq = "latest"
+github-cli = "latest"
+fastfetch = "latest"
+yt-dlp = "latest"
+restic = "latest"
+mkcert = "latest"
+
+# registry に無い/条件付きのもの。tesseract は brew 版が eng のみなので全言語を併せて入れる。
+[bootstrap.packages]
+"brew:tree" = "latest"
+"brew:btop" = "latest"
+"brew:ffmpeg" = "latest"
+"brew:exiftool" = "latest"
+"brew:poppler" = "latest"
+"brew:tesseract" = "latest"
+"brew:tesseract-lang" = "latest"
+
 [dotfiles]
 "~/.config/starship.toml" = { mode = "symlink" }
 "~/.config/git/config" = { mode = "symlink" }
