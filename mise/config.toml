@@ -1,0 +1,6 @@
+[settings]
+experimental = true
+dotfiles.root = "~/ghq/github.com/P4sTela/dotfiles/dotfiles"
+
+[dotfiles]
+"~/.config/starship.toml" = { mode = "symlink" }
