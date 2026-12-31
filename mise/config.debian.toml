@@ -1,0 +1,7 @@
+# Debian 系 Linux 設定 (auto_env で自動適用)
+# Debian 13 (vm-box) で使う最小限の apt パッケージ
+
+[bootstrap.packages]
+"apt:git" = "latest"
+"apt:curl" = "latest"
+"apt:xdotool" = "latest"

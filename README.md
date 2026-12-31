@@ -13,7 +13,8 @@ mise の設定は `auto_env = true` の platform environments で macOS / Linux 
 ├── mise/
 │   ├── config.toml          # 共通: [settings] [tools]
 │   ├── config.macos.toml    # macOS: brew packages/taps, services, dotfiles
-│   └── config.linux.toml    # Linux: apt packages, bash dotfiles
+│   ├── config.linux.toml    # Linux 共通: node override, bash dotfiles
+│   └── config.debian.toml   # Debian: apt packages
 ├── dotfiles/            # $HOME ミラー ([dotfiles] で配布)
 │   ├── .bashrc              # Linux 用
 │   ├── .zshrc               # macOS 用
@@ -43,14 +44,15 @@ mkdir -p ~/.config/mise
 ln -sfn ~/ghq/github.com/P4sTela/dotfiles/mise/config.toml ~/.config/mise/config.toml
 ln -sfn ~/ghq/github.com/P4sTela/dotfiles/mise/config.macos.toml ~/.config/mise/config.macos.toml
 ln -sfn ~/ghq/github.com/P4sTela/dotfiles/mise/config.linux.toml ~/.config/mise/config.linux.toml
+ln -sfn ~/ghq/github.com/P4sTela/dotfiles/mise/config.debian.toml ~/.config/mise/config.debian.toml
 ln -sfn ~/ghq/github.com/P4sTela/dotfiles/.miserc.toml ~/.config/mise/miserc.toml
 ```
 
 - 従来手順で `~/.config/mise` 自体を `mise/` への symlink にしていた場合は、symlink だけを外して実ディレクトリを作り直す: `rm ~/.config/mise && mkdir -p ~/.config/mise`（macOS では `~/.config/mise` が symlink なら削除してから上記を実行）。
 - `~/.config/mise/config.toml` に既存ファイルがある場合は symlink で上書きされるため、必要なら退避・マージする。
 - `~/.config/mise/conf.d/alma.toml` など既存の `conf.d/` には触れない。
-- `.miserc.toml` の `auto_env = true` により、macOS では `config.unix.toml` / `config.macos.toml` / `config.macos-arm64.toml`、Debian では `config.unix.toml` / `config.linux.toml` / `config.linux-x64.toml` が自動で読み込まれる（存在するファイルのみ）。
-- 現在の mise 2026.12.15 では Debian 13 の auto_env で `config.linux.toml` までは有効、`config.debian.toml` は自動適用されないため、apt パッケージは `mise/config.linux.toml` に置いている。
+- `.miserc.toml` の `auto_env = true` により、macOS では `config.unix.toml` / `config.macos.toml` / `config.macos-arm64.toml`、Debian では `config.unix.toml` / `config.linux.toml` / `config.debian.toml` / `config.linux-x64.toml` が自動で読み込まれる（存在するファイルのみ）。
+- mise 2026.12.16 以降は auto_env が Linux の distro family / WSL も認識する（vm-box の mise 2026.12.22 で `config.debian.toml` の自動適用を確認済み）。そのため Debian 固有の apt パッケージは `mise/config.debian.toml` に、Linux 共通の設定（node override や bash dotfiles）は `mise/config.linux.toml` に分けている。
 
 ## macOS (mise + Homebrew)
 
@@ -129,15 +131,16 @@ mise bootstrap --dry-run
 mise bootstrap
 ```
 
-`mise/config.linux.toml` が以下を宣言する:
+`mise/config.linux.toml` と `mise/config.debian.toml` が以下を宣言する:
 
-- `[bootstrap.packages]`: `apt:git`, `apt:curl`, `apt:xdotool`
-- `[dotfiles]`: `~/.bashrc`（`mode = "copy", create_if_missing = true`。既存の `~/.bashrc` がある場合は上書きしない。新規マシンのみ配置）
+- `mise/config.linux.toml` の `[tools]`: `node = "26"`（共通 `mise/config.toml` の `node = "24"` を Linux 向けに上書きし、vm-box の node 26 を維持）
+- `mise/config.linux.toml` の `[dotfiles]`: `~/.bashrc`（`mode = "copy", create_if_missing = true`。既存の `~/.bashrc` がある場合は上書きしない。新規マシンのみ配置）
+- `mise/config.debian.toml` の `[bootstrap.packages]`: `apt:git`, `apt:curl`, `apt:xdotool`
 
 ### vm-box での確認
 
 ```bash
-mise config ls                  # config.toml / config.linux.toml / miserc.toml / conf.d/alma.toml が読み込まれる
+mise config ls                  # config.toml / config.linux.toml / config.debian.toml / miserc.toml / conf.d/alma.toml が読み込まれる
 mise bootstrap --dry-run         # apt パッケージと dotfiles の差分を確認（適用はしない）
 mise dot status --missing
 ```
@@ -210,7 +213,7 @@ mise bootstrap
 
 ### apt パッケージの扱い (Linux)
 
-- パッケージは `mise/config.linux.toml` の `[bootstrap.packages]` に `"apt:<name>" = "latest"` で宣言する
+- パッケージは `mise/config.debian.toml` の `[bootstrap.packages]` に `"apt:<name>" = "latest"` で宣言する
 - apt パッケージは最小限（vm-box で使う `git`, `curl`, `xdotool` など）に留める
 - `mise dot apply` は `~/.bashrc` をコピーするため、既存環境では `create_if_missing = true` により上書きされない
 
