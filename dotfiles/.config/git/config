@@ -2,10 +2,10 @@
 	gpgSign = true
 
 [filter "lfs"]
-	clean = "/nix/store/fhbhkd2497ai140pmn0kxh6669glxrj9-git-lfs-3.8.1/bin/git-lfs clean -- %f"
-	process = "/nix/store/fhbhkd2497ai140pmn0kxh6669glxrj9-git-lfs-3.8.1/bin/git-lfs filter-process"
+	clean = git-lfs clean -- %f
+	process = git-lfs filter-process
 	required = true
-	smudge = "/nix/store/fhbhkd2497ai140pmn0kxh6669glxrj9-git-lfs-3.8.1/bin/git-lfs smudge -- %f"
+	smudge = git-lfs smudge -- %f
 
 [gpg]
 	format = "ssh"

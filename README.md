@@ -1,66 +1,58 @@
 # dotfiles
 
-Nix Flakes + Home Manager + NixOS による宣言的な環境構築
+macOS は mise + Homebrew、NixOS on Proxmox VM は Nix Flakes で管理する宣言的な環境構築。
 
-## セットアップ
+## macOS (mise + Homebrew)
 
-### NixOS on Proxmox (初回デプロイ)
+Mac には Nix を入れない。CLI ツール・runtime は mise、GUI アプリ / 一部の formula は Homebrew、dotfiles は mise の `[dotfiles]` で配布する。
 
-Proxmox VM は home-manager を統合しておらず、リモートの VM に対して
-`nixos-anywhere` で直接インストールする運用。作業機 (Mac など) 側でクローンし、
-NixOS installer で起動した VM の IP に向けて実行する。
+### 初回セットアップ
 
 ```bash
-# dotfiles をクローン (作業機側)
-ghq get github.com/P4sTela/dotfiles
-cd ~/ghq/github.com/P4sTela/dotfiles
+# Homebrew (公式インストーラ)
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
-# disko によるパーティショニング + NixOS インストールをリモートに実行
-nix run github:nix-community/nixos-anywhere -- --flake .#proxmox root@<installer起動時のIP>
-```
-
-デプロイ完了後、VM 上 (または SSH 越し) で一度だけ `sudo tailscale up` を実行し、
-ブラウザ認証で tailnet に参加させる。以降は tailnet 経由で直接 SSH できる。
-
-### macOS
-
-```bash
-# Nix のインストール (まだの場合)
-curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix | sh -s -- install
+# mise
+curl https://mise.run | sh
 
 # dotfiles をクローン
 ghq get github.com/P4sTela/dotfiles
-cd ~/ghq/github.com/P4sTela/dotfiles
 
-# 初回のみ: nix-darwin をまだ持っていないので nix run で入れる
-# (Homebrew は nix-homebrew が /opt/homebrew を引き継いで管理下に置く)
-nix run nix-darwin -- switch --flake .#mac
+# mise のグローバル設定をリポジトリの mise/ へ symlink
+mkdir -p ~/.config
+ln -s ~/ghq/github.com/P4sTela/dotfiles/mise ~/.config/mise
+
+# ツールを入れてブートストラップ
+mise install
+mise bootstrap --dry-run
+mise bootstrap
 ```
 
-Determinate Nix が `/etc/nix/nix.conf` と nix-daemon を持つため、
-`darwin/mac.nix` では `nix.enable = false` にしている。Nix 自体の設定は
-Determinate 側 (または `nix.custom.conf`) で行う。
+`mise/config.toml` が `[settings]` / `[tools]` / `[bootstrap.packages]` / `[bootstrap.brew.taps]` / `[bootstrap.services]` / `[dotfiles]` を宣言する。`dotfiles/` 配下の実ファイルが `[dotfiles]` により `~` へ symlink / copy される。
 
-#### Homebrew
+### 更新
 
-`darwin/mac.nix` の `homebrew.brews` / `homebrew.casks` が唯一の情報源。
-`brew install` を直接叩いても次回の `darwin-rebuild switch` では消えない
-(`onActivation.cleanup = "none"`)。Brewfile 外のものを片付けたくなったら
-`cleanup = "uninstall"` に変える。Homebrew 本体 (git リポジトリ) は
-nix-homebrew が固定リビジョンで供給し、`/opt/homebrew/Cellar` はそのまま残る。
+```bash
+cd ~/ghq/github.com/P4sTela/dotfiles
+git pull
+mise install
+mise bootstrap --dry-run
+mise bootstrap
 
-#### GUI アプリの PATH (mise shims + Homebrew)
+# --from / --update でブートストラップ元を追従している場合
+mise bootstrap --update
+```
 
-Spotlight/Dock から起動した GUI アプリはシェルの `mise activate` を継承しないため、
-ユーザードメイン全体の PATH を設定する。**root 権限が必要で、適用後に再起動が必要。**
+### GUI アプリの PATH (mise shims + Homebrew)
+
+Spotlight/Dock から起動した GUI アプリはシェルの `mise activate` を継承しないため、ユーザードメイン全体の PATH を設定する。**root 権限が必要で、適用後に再起動が必要。**
 
 ```bash
 sudo launchctl config user path "$HOME/.local/share/mise/shims:$HOME/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 # Configuration applied. You must reboot for changes to take effect.
 ```
 
-`Configuration applied. You must reboot for changes to take effect.` と表示されたら
-macOS を再起動する。
+`Configuration applied. You must reboot for changes to take effect.` と表示されたら macOS を再起動する。
 
 設定後の確認 (GUI アプリの子プロセスの PATH):
 
@@ -68,60 +60,128 @@ macOS を再起動する。
 /bin/ps -wwwEp $(pgrep -x supacode | head -1) | tr ' ' '\n' | grep '^PATH='
 ```
 
-## コマンド
-
-### NixOS (Proxmox, 2 回目以降の更新)
-
-作業機 (Mac, aarch64-darwin) では x86_64-linux をクロスビルドできないため、
-`--build-host` で対象 VM 自身にビルドさせる (`--target-host` と同じホスト)。
+### よく使うコマンド
 
 ```bash
-# 設定を適用
-nixos-rebuild switch --flake .#proxmox --target-host root@<tailscale上のホスト名> --build-host root@<tailscale上のホスト名>
+# 全体の状態
+mise bootstrap status
+mise bootstrap status --missing
+
+# ツール
+mise ls --current
+mise install
+mise up
+
+# dotfiles
+mise dot status --missing
+mise dot diff ~/.zshrc
+mise dot apply
+
+# Homebrew packages / services
+mise bootstrap packages status
+mise bootstrap packages apply
+mise bootstrap services status
+mise bootstrap services apply
+```
+
+### 切り戻し
+
+```bash
+# dotfiles を 1 ファイル戻す（git の管理下に戻して再適用）
+git -C ~/ghq/github.com/P4sTela/dotfiles checkout -- dotfiles/.zshrc
+mise dot apply
+
+# mise が配置したファイルを外す
+mise dot unapply ~/.zshrc
+
+# 上書き前の退避を確認
+ls ~/.local/state/mise/dotfiles-backups/
+
+# ツールを戻す
+mise ls --current
+mise uninstall <tool>@<version>
+
+# サービスを止めて外す（例: pueued）
+mise bootstrap services remove pueued
+
+# 最後に適用した記録
+mise bootstrap status --last-applied
+
+# コミット単位で設定を戻す
+git -C ~/ghq/github.com/P4sTela/dotfiles revert <commit>
+mise bootstrap --dry-run
+mise bootstrap
+```
+
+`mise bootstrap packages prune --dry-run --manager brew` で宣言外の brew formula を確認できる（削除は `--dry-run` を外す）。
+
+### Homebrew の扱い
+
+- formula は `mise/config.toml` の `[bootstrap.packages]` に `"brew:<name>" = "latest"` で宣言する
+- third-party tap は `[bootstrap.brew.taps]` に URL を宣言する（例: `dpx/dpx` for mousemory）
+- 既存の cask（GUI アプリ）は当面 Homebrew 所有のまま維持し、`[bootstrap.packages]` には登録しない。`brew list --cask` / `brew upgrade --cask` で直接管理する
+- mise は brew services 非対応。常駐サービスは `[bootstrap.services]` で管理する
+
+## NixOS on Proxmox
+
+Mac には Nix が無いため、VM 上でビルド・適用する。`flake.nix` の `nixosConfigurations.proxmox` が設定。
+
+```bash
+# VM に ssh して適用
+ssh root@<tailscale上のホスト名>
+nixos-rebuild switch --flake github:P4sTela/dotfiles#proxmox
 
 # テスト（再起動なし）
-nixos-rebuild test --flake .#proxmox --target-host root@<tailscale上のホスト名> --build-host root@<tailscale上のホスト名>
+nixos-rebuild test --flake github:P4sTela/dotfiles#proxmox
 ```
 
-### macOS
+VM に dotfiles を clone している場合は `cd ~/ghq/github.com/P4sTela/dotfiles && nixos-rebuild switch --flake .#proxmox`。
+
+初回デプロイは Nix が使える別ホスト（Linux など）から `nixos-anywhere` で行う:
 
 ```bash
-# 設定を適用 (nix-darwin が Home Manager も含めて切り替える)
-sudo darwin-rebuild switch --flake .#mac
-
-# nh 経由 (同じこと。ログが読みやすい)
-nh darwin switch -H mac
+nix run github:nix-community/nixos-anywhere -- --flake .#proxmox root@<installer起動時のIP>
 ```
 
-`darwin-rebuild` は Homebrew bundle の適用も含むため、`homebrew.*` を変えた
-ときは必ず `switch` を通す。
+デプロイ完了後、VM 上で一度だけ `sudo tailscale up` を実行し、ブラウザ認証で tailnet に参加させる。
 
-### 共通
+## プロジェクト用 devShell
+
+Mac には Nix が無いため、プロジェクトの flake devShell は mise の experimental flake 機能で使う。
+
+```toml
+# プロジェクトの mise.toml
+[settings]
+experimental = true
+
+[flake]
+shell = "default"
+```
 
 ```bash
-# 依存関係を更新
-nix flake update
-
-# 設定の検証
-nix flake check
+mise trust
+mise install
+mise exec --flake -- cargo --version
 ```
+
+既存の flake 例は `envs/mogok/flake.nix` を参照。direnv のフックは入っているが、`use flake` には Nix が必要なので Mac では上記の mise flake を使う。
 
 ## 構成
 
 ```
 .
-├── flake.nix            # ルート flake (NixOS + nix-darwin)
-├── darwin/
-│   └── mac.nix          # macOS システム設定 (nix.enable=false, homebrew, users)
-├── home/
-│   ├── mac.nix          # Home Manager の入口 (imports + 共通設定)
-│   ├── packages.nix     # home.packages
-│   ├── shell.nix        # zsh / starship / direnv / zoxide / fzf
-│   ├── git.nix          # git (1Password 署名)
-│   ├── ssh.nix          # ssh (tailnet / WSL / ネイティブ Windows)
-│   ├── services.nix     # pueue + launchd
-│   ├── window-manager.nix # AeroSpace / Übersicht / setNixPath
-│   └── nix.nix          # nh
+├── flake.nix            # NixOS (Proxmox) の flake
+├── mise/
+│   └── config.toml      # [settings] [tools] [bootstrap.*] [dotfiles]
+├── dotfiles/            # $HOME ミラー ([dotfiles] で配布)
+│   ├── .zshrc
+│   ├── .zshenv
+│   ├── .zprofile
+│   ├── .config/
+│   │   ├── starship.toml
+│   │   └── git/config
+│   ├── .ssh/config
+│   └── Library/Application Support/pueue/pueue.yml
 ├── nixos/
 │   ├── common.nix       # 共通 NixOS 設定
 │   └── proxmox/
@@ -130,65 +190,4 @@ nix flake check
 └── envs/
     └── mogok/           # プロジェクト固有の開発環境例
         └── flake.nix
-```
-
-## プロジェクト用 devShell の作り方
-
-### 1. プロジェクトに flake.nix を作成
-
-```nix
-{
-  description = "Project dev environment";
-
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-  };
-
-  outputs = { self, nixpkgs }:
-    let
-      # 複数システム対応
-      forAllSystems = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-darwin" ];
-    in
-    {
-      devShells = forAllSystems (system:
-        let pkgs = nixpkgs.legacyPackages.${system};
-        in {
-          default = pkgs.mkShell {
-            buildInputs = with pkgs; [
-              nodejs_22
-              pnpm
-              # 必要なパッケージを追加
-            ];
-          };
-        });
-    };
-}
-```
-
-### 2. direnv で自動有効化
-
-```bash
-echo 'use flake' > .envrc
-direnv allow
-```
-
-これで、ディレクトリに入ると自動的に開発環境が有効になります。
-
-### よく使うパッケージ例
-
-```nix
-# Node.js
-nodejs_22 pnpm bun
-
-# Python
-python313 uv
-
-# Rust (バージョン固定する場合は rust-overlay を使用)
-cargo rustc
-
-# Go
-go
-
-# その他
-jq yq-go awscli2
 ```
