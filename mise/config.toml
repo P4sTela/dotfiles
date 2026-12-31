@@ -5,3 +5,4 @@ dotfiles.root = "~/ghq/github.com/P4sTela/dotfiles/dotfiles"
 [dotfiles]
 "~/.config/starship.toml" = { mode = "symlink" }
 "~/.config/git/config" = { mode = "symlink" }
+"~/.ssh/config" = { mode = "copy", permissions = "0600" }
