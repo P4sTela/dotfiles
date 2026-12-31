@@ -58,6 +58,10 @@
       # nixpkgs の mole は同名の別プロジェクト（davrodpin/mole = SSH トンネル）。
       # 使っているのは tw93/mole（Mac の掃除/最適化）なので brew 側に置く。
       "mole"
+      # dotfiles/.zshrc から source する zsh プラグイン（home-manager の
+      # autosuggestion / syntaxHighlighting から移行）
+      "zsh-autosuggestions"
+      "zsh-syntax-highlighting"
 
       # brew services で常駐しているもの
       {
