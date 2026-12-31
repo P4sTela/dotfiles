@@ -1,0 +1,32 @@
+# macOS 専用設定 (auto_env で自動適用)
+
+# registry に無い/条件付きのもの。tesseract は brew 版が eng のみなので全言語を併せて入れる。
+[bootstrap.packages]
+"brew:tree" = "latest"
+"brew:btop" = "latest"
+"brew:ffmpeg" = "latest"
+"brew:exiftool" = "latest"
+"brew:poppler" = "latest"
+"brew:tesseract" = "latest"
+"brew:tesseract-lang" = "latest"
+"brew:pueue" = "latest"
+"brew:mole" = "latest"
+"brew:zsh-autosuggestions" = "latest"
+"brew:zsh-syntax-highlighting" = "latest"
+
+[bootstrap.brew.taps]
+"dpx/dpx" = "https://github.com/dpx/homebrew-dpx.git"
+
+[bootstrap.services.pueued]
+scope = "user"
+command = "/opt/homebrew/bin/pueued -v -c '/Users/p4stela/Library/Application Support/pueue/pueue.yml'"
+requires_tools = true
+
+[dotfiles]
+"~/.config/starship.toml" = { mode = "symlink" }
+"~/.config/git/config" = { mode = "symlink" }
+"~/.ssh/config" = { mode = "copy", permissions = "0600" }
+"~/.zshenv" = { mode = "symlink" }
+"~/.zprofile" = { mode = "symlink" }
+"~/.zshrc" = { mode = "symlink" }
+"~/Library/Application Support/pueue/pueue.yml" = { mode = "copy" }

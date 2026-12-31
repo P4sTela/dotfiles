@@ -1,0 +1,11 @@
+# Linux 共通設定 (auto_env で自動適用)
+# Debian 13 (vm-box) の apt パッケージと bash 用 dotfile
+
+[bootstrap.packages]
+"apt:git" = "latest"
+"apt:curl" = "latest"
+"apt:xdotool" = "latest"
+
+[dotfiles]
+# 既存の ~/.bashrc があるマシンでは上書きしない（新規マシンのみ配置）
+"~/.bashrc" = { mode = "copy", create_if_missing = true }

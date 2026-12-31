@@ -1,0 +1,2 @@
+# mise の platform environments を有効化 (macOS/Linux の config.<env>.toml を自動適用)
+auto_env = true

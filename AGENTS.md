@@ -4,7 +4,7 @@ This file provides guidance to coding agents (Claude Code, Codex, opencode, omp,
 
 ## Repository Overview
 
-macOS（Apple Silicon）の環境は **mise + Homebrew** で管理し、dotfiles は mise の `[dotfiles]` で配布する。Nix Flakes は NixOS on Proxmox VM 用のみ（Mac に Nix は入れない）。
+macOS（Apple Silicon）の環境は **mise + Homebrew**、Debian 13 (Linux / vm-box) は **mise + apt** で管理し、dotfiles は mise の `[dotfiles]` で配布する。mise の platform environments (`auto_env = true`) で macOS / Linux を分離する。Nix Flakes は NixOS on Proxmox VM 用のみ（Mac に Nix は入れない）。
 
 ## Commands
 
@@ -54,14 +54,20 @@ nixos-rebuild test --flake github:P4sTela/dotfiles#proxmox
 ## Architecture
 
 - `flake.nix` - NixOS on Proxmox VM 用の flake (`nixosConfigurations.proxmox` のみ)
-- `mise/config.toml` - macOS の宣言的設定
+- `.miserc.toml` - `~/.config/mise/miserc.toml` へ個別 symlink する mise 起動設定（`auto_env = true`）
+- `mise/config.toml` - 全プラットフォーム共通の宣言的設定
   - `[settings]` - `experimental = true`、`dotfiles.root = "~/ghq/github.com/P4sTela/dotfiles/dotfiles"`
   - `[tools]` - mise registry の CLI / runtime
+- `mise/config.macos.toml` - macOS 専用設定（auto_env で自動適用）
   - `[bootstrap.packages]` - Homebrew formula（`"brew:<name>" = "latest"`）
   - `[bootstrap.brew.taps]` - third-party tap
   - `[bootstrap.services]` - 常駐サービス（pueued）
-  - `[dotfiles]` - `dotfiles/` から `~` への配布ルール
-- `dotfiles/` - `$HOME` ミラー（`.zshrc`, `.zshenv`, `.zprofile`, `.config/starship.toml`, `.config/git/config`, `.ssh/config`, `Library/Application Support/pueue/pueue.yml`）
+  - `[dotfiles]` - `dotfiles/` から `~` への配布ルール（zsh など）
+- `mise/config.linux.toml` - Linux 専用設定（auto_env で自動適用）
+  - `[bootstrap.packages]` - Debian apt パッケージ（`git`, `curl`, `xdotool` など最小限）
+  - `[dotfiles]` - bash 用 dotfile（`~/.bashrc`、`create_if_missing = true`）
+- `dotfiles/` - `$HOME` ミラー（Linux: `.bashrc` / macOS: `.zshrc`, `.zshenv`, `.zprofile`, `.config/starship.toml`, `.config/git/config`, `.ssh/config`, `Library/Application Support/pueue/pueue.yml`）
+- `~/.config/mise` は実ディレクトリのまま、`mise/config*.toml` と `.miserc.toml` を個別 symlink する（vm-box の `conf.d/alma.toml` を残すため、ディレクトリ全体を symlink しない）
 - `nixos/common.nix` - 共通 NixOS 設定
 - `nixos/proxmox/configuration.nix` - Proxmox VM 固有の NixOS 設定
 - `nixos/proxmox/disk-config.nix` - disko によるディスク構成
@@ -70,8 +76,9 @@ nixos-rebuild test --flake github:P4sTela/dotfiles#proxmox
 ## 設定の追加方法
 
 - CLI / runtime: `mise/config.toml` の `[tools]` に追加（`gh` は registry 名 `github-cli`。未登録なら `brew:` へ）
-- Homebrew formula: `[bootstrap.packages]` に `"brew:<name>" = "latest"`
-- dotfile: `dotfiles/<相対パス>` に実ファイルを置き、`[dotfiles]` に `"~/<相対パス>" = { mode = "symlink" }`（または `copy`）を追加。一箇所に書く
+- macOS: Homebrew formula は `mise/config.macos.toml` の `[bootstrap.packages]` に `"brew:<name>" = "latest"`、macOS 用 dotfile は `mise/config.macos.toml` の `[dotfiles]` に追加
+- Linux: apt パッケージは `mise/config.linux.toml` の `[bootstrap.packages]` に `"apt:<name>" = "latest"`（最小限）、Linux 用 dotfile は `mise/config.linux.toml` の `[dotfiles]` に追加
+- dotfile: `dotfiles/<相対パス>` に実ファイルを置き、各プラットフォーム設定の `[dotfiles]` に `"~/<相対パス>" = { mode = "symlink" }`（または `copy`）を追加。一箇所に書く
 - 常駐サービス: `[bootstrap.services.<name>]`（macOS は `~/Library/LaunchAgents/dev.mise.<name>.plist`）
 - NixOS システム設定: `nixos/common.nix` または `nixos/proxmox/configuration.nix` に追加
 - 既存の cask（GUI アプリ）は Homebrew 所有のまま。`[bootstrap.packages]` には登録しない
