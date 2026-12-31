@@ -2,7 +2,6 @@
   imports = [
     ./packages.nix
     ./shell.nix
-    ./git.nix
     ./ssh.nix
     ./services.nix
     ./window-manager.nix

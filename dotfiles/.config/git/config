@@ -1,0 +1,31 @@
+[commit]
+	gpgSign = true
+
+[filter "lfs"]
+	clean = "/nix/store/fhbhkd2497ai140pmn0kxh6669glxrj9-git-lfs-3.8.1/bin/git-lfs clean -- %f"
+	process = "/nix/store/fhbhkd2497ai140pmn0kxh6669glxrj9-git-lfs-3.8.1/bin/git-lfs filter-process"
+	required = true
+	smudge = "/nix/store/fhbhkd2497ai140pmn0kxh6669glxrj9-git-lfs-3.8.1/bin/git-lfs smudge -- %f"
+
+[gpg]
+	format = "ssh"
+
+[gpg "ssh"]
+	program = "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
+
+[init]
+	defaultBranch = "main"
+
+[pull]
+	rebase = true
+
+[push]
+	autoSetupRemote = true
+
+[tag]
+	gpgSign = true
+
+[user]
+	email = "hello@p4stela.net"
+	name = "P4sTela"
+	signingKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJFS7QAGA/JK7Orgdp88AC9Fc4vInaLItBNASgPvDPLA"
