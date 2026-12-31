@@ -46,8 +46,6 @@
     };
 
     taps = [
-      "acsandmann/tap"
-      "felixkratz/formulae"
       # mousemory (cask) はこの tap 由来
       "dpx/dpx"
     ];
@@ -62,20 +60,6 @@
       # autosuggestion / syntaxHighlighting から移行）
       "zsh-autosuggestions"
       "zsh-syntax-highlighting"
-
-      # brew services で常駐しているもの
-      {
-        name = "rift";
-        start_service = true;
-      }
-      {
-        name = "sketchybar";
-        start_service = true;
-      }
-      {
-        name = "borders";
-        start_service = true;
-      }
     ];
 
     casks = [
